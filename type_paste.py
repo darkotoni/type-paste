@@ -5,8 +5,8 @@ import sys
 from ctypes import wintypes
 import win32clipboard
 
-MIN_DELAY = 0.03
-MAX_DELAY = 0.10
+MIN_DELAY = 0.002
+MAX_DELAY = 0.008
 HESITATION_CHANCE = 0.01
 HESITATION_MIN = 0.20
 HESITATION_MAX = 0.40
@@ -28,7 +28,9 @@ class KEYBDINPUT(ctypes.Structure):
 
 
 class _INPUT_UNION(ctypes.Union):
-    _fields_ = [("ki", KEYBDINPUT)]
+    # Must be 32 bytes to match MOUSEINPUT (the largest member of the real INPUT union).
+    # Without this, sizeof(INPUT) = 32 instead of 40 and SendInput fails silently.
+    _fields_ = [("ki", KEYBDINPUT), ("_pad", ctypes.c_uint8 * 32)]
 
 
 class INPUT(ctypes.Structure):
